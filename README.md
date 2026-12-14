@@ -10,4 +10,4 @@ Android first. Role theme: coral #E8663D. Package: `lb.edu.alarz.skl.parent`.
 - Setup, run and troubleshooting: [shared/docs/ANDROID-SETUP.md](shared/docs/ANDROID-SETUP.md).
 - Plan and progress: [shared/docs/PLAN.md](shared/docs/PLAN.md), [shared/docs/PROGRESS.md](shared/docs/PROGRESS.md).
 
-The React Native project itself is generated in task card **C23**.
+Commands are in [CLAUDE.md](CLAUDE.md).
