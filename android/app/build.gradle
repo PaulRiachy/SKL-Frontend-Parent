@@ -112,6 +112,15 @@ android {
     }
 }
 
+// The release JS bundle also contains @skl/shared, which lives outside this app: without this input Gradle sees
+// "nothing changed" after a shared-only edit and packages the old bundle. Same lookup as shared-path.js.
+def sharedSrc = [file("../../../SKL-Frontend-Shared/src"), file("../../shared/src")].find { it.exists() }
+tasks.matching { it.name.startsWith("createBundle") && it.name.endsWith("JsAndAssets") }.configureEach {
+    if (sharedSrc != null) {
+        inputs.dir(sharedSrc).withPropertyName("sklSharedSrc").withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
