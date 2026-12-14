@@ -45,4 +45,4 @@ launch args `mockScenario`, `resetDb`, `language` are applied in `index.js` befo
 - Faster than the recipe's step 6: copy the Student `package.json` **and `package-lock.json`** with the names changed, then `npm.cmd install` (43 s, same versions). C29 can do the same.
 - First emulator build: 16m 55s.
 - The `../SKL-Frontend-Shared/node_modules` junction points at the app that ran a script last. Don't run Student and Parent checks at the same time.
-- `src/navigation/ParentDrawer.tsx` maps the drawer keys. Still placeholders: `meetings` and `documents` (C27), `childProfile` (C28). `children` opens the switcher sheet (ADR-031); shared screens read the active child through `useStudentScope()` (ADR-032).
+- `src/navigation/ParentDrawer.tsx` maps the drawer keys. Still a placeholder: `childProfile` (C28). `children` opens the switcher sheet (ADR-031); shared screens read the active child through `useStudentScope()` (ADR-032).

@@ -1,0 +1,95 @@
+// DocumentRequestCard (not in the blueprint catalogue; C27). Document requests (#46), prototype P `documents` @2836: the
+// document and its status, whose it is, language, copies and purpose, when it was asked for and the fee per copy. Ready:
+// where and when to collect it. The fee is the server's and is paid at pickup, so no total is worked out here.
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { DocumentRequest, DocumentRequestStatus } from '@skl/shared/api/types/documentRequests';
+import { Card } from '@skl/shared/components/primitives/Card';
+import { StatusBadge, type StatusTone } from '@skl/shared/components/primitives/StatusBadge';
+import { Text } from '@skl/shared/components/primitives/Text';
+import { useLargeText } from '@skl/shared/hooks/useLargeText';
+import { isoParts, isoRanges } from '@skl/shared/i18n/isoLTR';
+import { useLanguage } from '@skl/shared/i18n/I18nProvider';
+import { useTheme } from '@skl/shared/theme';
+import { formatDay } from '@skl/shared/utils/dates';
+import { formatUSD } from '@skl/shared/utils/format';
+
+const TONE: Record<DocumentRequestStatus, StatusTone> = { submitted: 'warning', ready: 'success', collected: 'neutral' };
+
+export interface DocumentRequestCardProps {
+  request: DocumentRequest;
+  /** The document's name (`documentTitle`). */
+  title: string;
+  /** Its official Arabic name, under the title (`officialArabicTitle`). */
+  arabicTitle?: string;
+  /** Server label: "Mon–Fri 07:30–14:00". */
+  pickupHours: string | null;
+  testID?: string;
+}
+
+export function DocumentRequestCard({ request: r, title, arabicTitle, pickupHours, testID }: DocumentRequestCardProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const large = useLargeText();
+  const id = testID ?? `documentCard.${r.requestId}`;
+  const status = t(`documents.status.${r.status}`);
+  const rtl = language === 'ar';
+  const who = isoParts(`${r.studentName} · ${r.className}`, rtl);
+  const what = isoParts(
+    [t(`documents.language.${r.language}`), t('documents.copies', { count: r.copies }), r.purpose].filter(Boolean).join(' · '),
+    rtl,
+  );
+  const fee = r.feePerCopy ? t('documents.paidAtPickup', { amount: formatUSD(r.feePerCopy, language) }) : t('documents.free');
+  const asked = `${t('documents.requested', { date: formatDay(r.requestedDate, language, 'medium') })} · ${fee}`;
+  const hours = pickupHours && rtl ? isoRanges(pickupHours) : pickupHours;
+  const ready = r.status === 'ready' ? (hours ? t('documents.readyHours', { hours }) : t('documents.ready')) : undefined;
+
+  return (
+    <Card testID={id}>
+      <View
+        accessible
+        accessibilityLabel={[title, arabicTitle, status, who, what, asked, ready].filter(Boolean).join(', ')}
+        testID={`${id}.info`}
+        style={{ gap: theme.space[2] }}
+      >
+        <View style={[large ? styles.stacked : styles.head, { gap: theme.space[2] }]}>
+          <View style={[large ? null : styles.fill, { gap: theme.space[1] }]}>
+            <Text variant="body" weight={700}>
+              {title}
+            </Text>
+            {arabicTitle ? (
+              <Text variant="bodySmall" color="textMuted" testID={`${id}.arabic`}>
+                {arabicTitle}
+              </Text>
+            ) : null}
+          </View>
+          <StatusBadge label={status} tone={TONE[r.status]} size="S" testID={`${id}.status`} />
+        </View>
+        <View style={{ gap: theme.space[1] }}>
+          <Text variant="bodySmall" weight={600}>
+            {who}
+          </Text>
+          <Text variant="bodySmall" color="textMuted">
+            {what}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {asked}
+          </Text>
+        </View>
+        {ready ? (
+          <Text variant="bodySmall" weight={700} color="successOn" testID={`${id}.ready`}>
+            {ready}
+          </Text>
+        ) : null}
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-start' },
+  stacked: { alignItems: 'flex-start' },
+  fill: { flex: 1, minWidth: 0 },
+});
