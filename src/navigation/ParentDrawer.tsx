@@ -33,6 +33,7 @@ import {
   type RoleDrawerScreen,
 } from '@skl/shared/index';
 import { ParentFeesScreen } from '../features/checkout/screens/ParentFeesScreen';
+import { ChildProfileScreen } from '../features/child-profile/screens/ChildProfileScreen';
 import { DocumentsScreen } from '../features/parent-services/screens/DocumentsScreen';
 import { MeetingsScreen } from '../features/parent-services/screens/MeetingsScreen';
 import { SlipsScreen } from '../features/parent-services/screens/SlipsScreen';
@@ -68,7 +69,7 @@ export const PARENT_DRAWER_KEYS = [
 
 export type ParentDrawerKey = (typeof PARENT_DRAWER_KEYS)[number];
 
-/** Keys with a real screen. Still to come: childProfile (C28). */
+/** Every key has a real screen (C28). */
 const BUILT: Partial<Record<ParentDrawerKey, RoleDrawerScreen>> = {
   home: ParentHomeScreen,
   agenda: AgendaScreen,
@@ -89,6 +90,7 @@ const BUILT: Partial<Record<ParentDrawerKey, RoleDrawerScreen>> = {
   fees: ParentFeesScreen,
   documents: DocumentsScreen,
   profile: ParentProfileScreen,
+  childProfile: ChildProfileScreen,
   settings: SettingsScreen,
   help: HelpScreen,
 };

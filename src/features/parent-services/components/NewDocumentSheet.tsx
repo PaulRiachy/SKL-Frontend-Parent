@@ -110,7 +110,7 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
   return (
     <View style={{ gap: theme.space[4] }}>
       {students.length > MAX_SEGMENTS ? (
-        <View accessibilityRole="radiogroup">
+        <View accessibilityRole="radiogroup" accessibilityLabel={t('documents.form.child')}>
           <ListGroup
             label={t('documents.form.child')}
             rows={students.map(c => ({
@@ -131,11 +131,12 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
             onChange={setChild}
             kind="radio"
             disabled={busy}
+            accessibilityLabel={t('documents.form.child')}
             testID="documentSheet.child"
           />
         </Field>
       ) : null}
-      <View accessibilityRole="radiogroup">
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('documents.form.document')}>
         <ListGroup
           label={t('documents.form.document')}
           rows={documentTypes.map(d => ({
@@ -160,6 +161,7 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
           onChange={setLanguage}
           kind="radio"
           disabled={busy}
+          accessibilityLabel={t('documents.form.language')}
           testID="documentSheet.language"
         />
       </Field>

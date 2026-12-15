@@ -167,7 +167,8 @@ function Slots({ event, teacher, studentId, childName, onClose }: SlotsProps) {
       )}
       {error ? <Callout announce tone="danger" title={error} testID="slotSheet.error" /> : null}
       <View style={{ gap: theme.space[2] }}>
-        {event.isBookingOpen ? (
+        {/* Booked: only Cancel until another time is picked, then "Move to …" (prototype P renderSlots @3073). */}
+        {event.isBookingOpen && (!booking || pick) ? (
           <Button
             label={pick ? t(booking ? 'meetings.sheet.move' : 'meetings.sheet.book', { time: isoLTR(pick) }) : t('meetings.sheet.pick')}
             disabled={!pick || cancel.isPending}

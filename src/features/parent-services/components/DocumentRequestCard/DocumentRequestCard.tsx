@@ -9,7 +9,7 @@ import { Card } from '@skl/shared/components/primitives/Card';
 import { StatusBadge, type StatusTone } from '@skl/shared/components/primitives/StatusBadge';
 import { Text } from '@skl/shared/components/primitives/Text';
 import { useLargeText } from '@skl/shared/hooks/useLargeText';
-import { isoParts, isoRanges } from '@skl/shared/i18n/isoLTR';
+import { isoParts, isoRanges, stripBidi } from '@skl/shared/i18n/isoLTR';
 import { useLanguage } from '@skl/shared/i18n/I18nProvider';
 import { useTheme } from '@skl/shared/theme';
 import { formatDay } from '@skl/shared/utils/dates';
@@ -50,7 +50,7 @@ export function DocumentRequestCard({ request: r, title, arabicTitle, pickupHour
     <Card testID={id}>
       <View
         accessible
-        accessibilityLabel={[title, arabicTitle, status, who, what, asked, ready].filter(Boolean).join(', ')}
+        accessibilityLabel={stripBidi([title, arabicTitle, status, who, what, asked, ready].filter(Boolean).join(', '))}
         testID={`${id}.info`}
         style={{ gap: theme.space[2] }}
       >

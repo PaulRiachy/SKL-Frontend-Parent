@@ -29,8 +29,9 @@ async function drawSignature(): Promise<void> {
 
 /** Scrolls the sign sheet from near its bottom edge: a drag that starts on the pad draws. */
 async function scrollSignSheetTo(id: string): Promise<void> {
+  // Not 100: at the end of the sheet, rounding can leave a pixel of the last row uncounted (C28: Sign at 99 %).
   await waitFor(element(by.id(id)))
-    .toBeVisible(100)
+    .toBeVisible(95)
     .whileElement(by.id('signSheet'))
     .scroll(150, 'down', 0.5, 0.85);
   await new Promise(r => setTimeout(r, 600));

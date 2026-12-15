@@ -39,6 +39,12 @@ module.exports = {
   },
   apps: {
     'android.debug.emu': { type: 'android.apk', ...debugApk, build: gradle('x86_64') },
+    // The x86_64 debug APKs, copied to a path without spaces (adb install on an attached device can't take one).
+    'android.debug.emu.staged': {
+      type: 'android.apk',
+      ...stagedApk,
+      build: `${gradle('x86_64')} && cd .. && node scripts/detox-stage-apks.js`,
+    },
     'android.debug.phone': {
       type: 'android.apk',
       ...stagedApk,
@@ -48,10 +54,15 @@ module.exports = {
   devices: {
     emulator: { type: 'android.emulator', device: { avdName: 'SKL_Pixel7_API36' } },
     attached: { type: 'android.attached', device: { adbName: process.env.DETOX_ADB_NAME || 'RRCWA00ENVP' } },
+    // C28: an emulator that is already running (DETOX_EMU, default emulator-5554). Detox never boots another one.
+    runningEmulator: { type: 'android.attached', device: { adbName: process.env.DETOX_EMU || 'emulator-5554' } },
   },
   configurations: {
     'android.emu.debug': { device: 'emulator', app: 'android.debug.emu' },
     'android.att.debug': { device: 'attached', app: 'android.debug.phone' },
+    // `npm.cmd run e2e:build`, then `node scripts/detox-stage-apks.js`, then
+    // `$env:DETOX_EMU='emulator-5554'; npx.cmd detox test -c android.emu.running`.
+    'android.emu.running': { device: 'runningEmulator', app: 'android.debug.emu.staged' },
   },
   behavior: {
     // e2e files import { by, device, element, expect } from 'detox' (no globals: Jest's expect stays intact).

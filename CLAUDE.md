@@ -29,6 +29,7 @@ PowerShell: use `npm.cmd`. Always start Metro yourself first (the run scripts pa
 | Bump the shared submodule | `npm.cmd run shared:sync` (shared must be committed and pushed) |
 | Detox: build (emulator, mock env) | `npm.cmd run e2e:build` (x86_64 only; after a native change or a new native lib) |
 | Detox: run the flows (emulator) | `npm.cmd start` first (debug loads JS from Metro), then `npm.cmd run e2e:android`. Detox boots `SKL_Pixel7_API36` if it isn't running. One file: `npm.cmd run e2e:android -- e2e/auth.e2e.ts` |
+| Detox: one running emulator, never boots another (C28) | `npm.cmd run e2e:build`, `node scripts/detox-stage-apks.js`, then `$env:DETOX_EMU='emulator-5554'; npx.cmd detox test -c android.emu.running <files>`. Run file by file |
 | Detox: phone | `npm.cmd run e2e:build:phone` (also copies the APKs to `%TEMP%\skl-detox\`, Detox can't install from a path with spaces) then `npm.cmd run e2e:phone` (`$env:DETOX_ADB_NAME='<serial>'` for another phone). Keep the phone unlocked |
 | Demo APK (release, mock data, no Metro) | `npm.cmd run apk:mock` → `android/app/build/outputs/apk/release/app-release.apk`, then `adb -s <serial> install -r <apk>` (replaces the debug build) |
 | Storybook mode (terminal 1) | `npm.cmd run storybook` (Metro with `STORYBOOK_ENABLED=true`; stop your normal Metro first, or add `-- --port 8082` and on the emulator set dev menu → Change Bundle Location → `10.0.2.2:8082`) |
@@ -45,4 +46,4 @@ launch args `mockScenario`, `resetDb`, `language` are applied in `index.js` befo
 - Faster than the recipe's step 6: copy the Student `package.json` **and `package-lock.json`** with the names changed, then `npm.cmd install` (43 s, same versions). C29 can do the same.
 - First emulator build: 16m 55s.
 - The `../SKL-Frontend-Shared/node_modules` junction points at the app that ran a script last. Don't run Student and Parent checks at the same time.
-- `src/navigation/ParentDrawer.tsx` maps the drawer keys. Still a placeholder: `childProfile` (C28). `children` opens the switcher sheet (ADR-031); shared screens read the active child through `useStudentScope()` (ADR-032).
+- `src/navigation/ParentDrawer.tsx` maps the drawer keys. Every key is a real screen (C28). `children` opens the switcher sheet (ADR-031); shared screens read the active child through `useStudentScope()` (ADR-032).

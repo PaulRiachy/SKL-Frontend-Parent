@@ -15,7 +15,7 @@ import { Text } from '@skl/shared/components/primitives/Text';
 import { useStudentMeetings } from '@skl/shared/features/meetings/api';
 import { useNow } from '@skl/shared/hooks/useNow';
 import { useStudentScope } from '@skl/shared/hooks/useStudentScope';
-import { isoLTR } from '@skl/shared/i18n/isoLTR';
+import { isoLTR, stripBidi } from '@skl/shared/i18n/isoLTR';
 import { useLanguage } from '@skl/shared/i18n/I18nProvider';
 import { useTheme } from '@skl/shared/theme';
 import { beirutDay, daysBetween, formatDay, formatTimeRange } from '@skl/shared/utils/dates';
@@ -44,7 +44,7 @@ export function MeetingsScreen() {
       leading: <ChatAvatar name={teacher.name} subjectCode={teacher.subjectCode ?? null} size={theme.layout.avatar[40]} />,
       badge: { label, tone: booked ? ('success' as const) : event.isBookingOpen ? ('info' as const) : ('neutral' as const) },
       onPress: canOpen ? () => setOpenId(teacher.teacherId) : undefined,
-      accessibilityLabel: [teacher.name, teacher.subject, time ? t('meetings.bookedA11y', { time }) : label].join(', '),
+      accessibilityLabel: stripBidi([teacher.name, teacher.subject, time ? t('meetings.bookedA11y', { time }) : label].join(', ')),
       accessibilityHint: canOpen ? t('meetings.rowHint') : undefined,
       testID: `meetings.row.${teacher.teacherId}`,
     };
@@ -106,7 +106,7 @@ function EventCard({ event, booked, total, name }: { event: MeetingEvent; booked
     <Card testID="meetings.event">
       <View
         accessible
-        accessibilityLabel={[event.title, day, ...details, when, progress].filter(Boolean).join(', ')}
+        accessibilityLabel={stripBidi([event.title, day, ...details, when, progress].filter(Boolean).join(', '))}
         style={{ gap: theme.space[2] }}
       >
         <Text variant="caption" color="textMuted">
