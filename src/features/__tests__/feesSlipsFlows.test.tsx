@@ -100,6 +100,7 @@ async function openFees() {
 
 async function addCard(number: string) {
   await press('checkout.addCard');
+  await type('addCard.holder', 'Fadi Haddad');
   await type('addCard.number', number);
   await type('addCard.expiry', '0330');
   await type('addCard.cvc', '123');
@@ -140,7 +141,8 @@ describe('checkout', () => {
     await type('addCard.number', '4242 4242 4242 4241');
     await type('addCard.expiry', '1025');
     await press('addCard.submit');
-    expect(['number', 'expiry', 'cvc'].map(f => textsOf(`addCard.${f}.error`))).toEqual([
+    expect(['holder', 'number', 'expiry', 'cvc'].map(f => textsOf(`addCard.${f}.error`))).toEqual([
+      'Enter the name on the card.',
       'Check the card number.',
       'This card has expired.',
       'Check the security code.',
@@ -180,7 +182,7 @@ describe('checkout', () => {
   });
 
   it('no usable card: says what to do; an expired card stays listed', async () => {
-    Object.assign(db.savedCards['u-201'][0], { expiryMonth: 10, expiryYear: 2026 });
+    Object.assign(db.savedCards['u-201'][0], { expMonth: 10, expYear: 2026 });
     await openFees();
     await press('fees.payAll');
     await waitFor(() => expect(has('checkout.needCard')).toBe(true));
@@ -192,7 +194,7 @@ describe('checkout', () => {
     await openFees();
     await press('fees.row.fee-1');
     await press('fees.paySelected');
-    Object.assign(db.fees.find(f => f.feeId === 'fee-1')!, { status: 'paid', paidOn: '2026-11-16', receiptId: 'rcpt-9', method: 'cash' });
+    Object.assign(db.fees.find(f => f.feeId === 'fee-1')!, { status: 'paid', paidAmount: 320, paidOn: '2026-11-16', receiptId: 'rcpt-9', method: 'cash' });
     await press('checkout.pay');
     await waitFor(() => expect(textsOf('toast')).toContain('already paid'));
     expect(has('checkout.pay')).toBe(false);

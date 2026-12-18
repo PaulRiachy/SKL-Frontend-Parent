@@ -92,6 +92,8 @@ describe('parent–teacher meetings', () => {
   it('books a teacher, moves the booking, then cancels it', async () => {
     await openSection('meetings', 'meetings.row.u-302');
     expect(textsOf('meetings.event')).toContain('Wednesday 18 November');
+    // The event offers both; the booking window shows when it closes.
+    expect(textsOf('meetings.event')).toContain('In person or online · Booking closes 18 Nov');
     expect(textsOf('meetings.when')).toBe('In 2 days');
     expect(textsOf('meetings.progress')).toBe('1 of 8 booked for Omar');
     expect(textsOf('meetings.row.u-301')).toContain('15:20');
@@ -102,10 +104,12 @@ describe('parent–teacher meetings', () => {
     expect(has('slotSheet.cancel')).toBe(false);
     await press('slotSheet.slots.15:40');
     expect(textsOf('slotSheet.submit')).toBe('Book 15:40');
+    await press('slotSheet.mode.online');
     await press('slotSheet.submit');
     await waitFor(() => expect(textsOf('toast')).toContain('Booked Mr. Itani · Wed 18 Nov, 15:40'));
     await waitFor(() => expect(textsOf('meetings.progress')).toBe('2 of 8 booked for Omar'));
     expect(has('slotSheet.slots')).toBe(false);
+    expect(db.meetingBookings.find(b => b.teacherId === 'u-302' && b.studentId === 'stu-1041')).toMatchObject({ mode: 'online' });
 
     await press('meetings.row.u-302');
     await waitFor(() => expect(textsOf('slotSheet.hint')).toContain('your meeting is at 15:40'));
@@ -161,14 +165,14 @@ describe('document requests', () => {
   it('asks for a transcript for Maya; it goes on top of the list', async () => {
     await openSection('documents', 'documents.card.doc-001');
     expect(textsOf('documents.card.doc-001.ready')).toContain('Mon–Fri 07:30–14:00');
-    // The certificate carries its official Arabic name, the other types don't (prototype).
-    expect(textsOf('documents.card.doc-002.arabic')).toBe('إفادة مدرسية');
-    expect(has('documents.card.doc-001.arabic')).toBe(false);
+    // The type names are the server's labels (no official Arabic name next to them any more, C42).
+    expect(has('documents.card.doc-002.arabic')).toBe(false);
     await press('documents.new');
-    await waitFor(() => expect(textsOf('documentSheet.type.schoolCertificate')).toContain('إفادة مدرسية'));
-    expect(textsOf('documentSheet.type.transcript')).not.toMatch(/[\u0600-\u06ff]/);
+    await waitFor(() => expect(textsOf('documentSheet.type.cert')).toContain('School certificate'));
+    expect(textsOf('documentSheet.type.transcript')).toContain('Ready in about 3 working days');
     await press('documentSheet.child.stu-3188');
     await press('documentSheet.type.transcript');
+    await press('documentSheet.delivery.pdf');
     await press('documentSheet.language.fr');
     await type('documentSheet.purpose', 'Visa');
     await type('documentSheet.copies', '11');

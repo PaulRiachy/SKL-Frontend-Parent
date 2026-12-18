@@ -5,13 +5,14 @@ import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isAppError, isOutcomeUnknown } from '@skl/shared/api/errors';
-import type { MeetingEvent, MeetingTeacher } from '@skl/shared/api/types/meetings';
+import type { BookingMode, MeetingEvent, MeetingTeacher } from '@skl/shared/api/types/meetings';
 import { ChatAvatar } from '@skl/shared/components/domain/ConversationRow';
 import { Callout } from '@skl/shared/components/feedback/Callout';
 import { SlotGrid } from '@skl/shared/components/inputs/SlotGrid';
 import { BottomSheet } from '@skl/shared/components/overlays/BottomSheet';
 import { useToast } from '@skl/shared/components/overlays/Toast';
 import { Button } from '@skl/shared/components/primitives/Button';
+import { SegmentedControl } from '@skl/shared/components/primitives/SegmentedControl';
 import { Text } from '@skl/shared/components/primitives/Text';
 import { isMeetingOutdated, useBookMeeting, useCancelMeeting } from '@skl/shared/features/meetings/api';
 import { useMounted } from '@skl/shared/hooks/useMounted';
@@ -65,6 +66,7 @@ function Slots({ event, teacher, studentId, childName, onClose }: SlotsProps) {
   const toast = useToast();
   const mounted = useMounted();
   const [picked, setPicked] = useState<string | null>(null);
+  const [mode, setMode] = useState<BookingMode>('in_person');
   const [error, setError] = useState<string | undefined>();
   const booking = teacher.currentBooking;
   const date = formatDay(event.date, language, 'medium');
@@ -109,7 +111,14 @@ function Slots({ event, teacher, studentId, childName, onClose }: SlotsProps) {
       return;
     }
     setError(undefined);
-    book.mutate({ meetingEventId: event.id, teacherId: teacher.teacherId, studentId, slotTime: pick });
+    book.mutate({
+      meetingEventId: event.id,
+      teacherId: teacher.teacherId,
+      studentId,
+      slotTime: pick,
+      // The server fills in the only mode an event offers; with both, the parent says which.
+      ...(event.mode === 'both' ? { mode } : {}),
+    });
   };
   const confirmCancel = () => {
     if (!booking || busy) {
@@ -136,7 +145,7 @@ function Slots({ event, teacher, studentId, childName, onClose }: SlotsProps) {
   return (
     <View style={{ gap: theme.space[4] }}>
       <View style={[styles.head, { gap: theme.space[3] }]}>
-        <ChatAvatar name={teacher.name} subjectCode={teacher.subjectCode ?? null} size={theme.layout.avatar[48]} />
+        <ChatAvatar name={teacher.name} subjectCode={null} size={theme.layout.avatar[48]} />
         <View style={[styles.fill, { gap: theme.space[1] }]}>
           <Text variant="body" weight={800} testID="slotSheet.teacher">
             {teacher.name}
@@ -165,6 +174,25 @@ function Slots({ event, teacher, studentId, childName, onClose }: SlotsProps) {
       ) : (
         <Callout tone="info" title={t('meetings.closedTitle')} text={t('meetings.closedBody')} testID="slotSheet.closed" />
       )}
+      {event.isBookingOpen && event.mode === 'both' && (!booking || pick) ? (
+        <View style={{ gap: theme.space[2] }}>
+          <Text variant="overline" color="textMuted" accessibilityRole="header">
+            {t('meetings.modeLabel')}
+          </Text>
+          <SegmentedControl
+            segments={[
+              { key: 'in_person', label: t('meetings.mode.in_person') },
+              { key: 'online', label: t('meetings.mode.online') },
+            ]}
+            value={mode}
+            onChange={setMode}
+            kind="radio"
+            disabled={busy}
+            accessibilityLabel={t('meetings.modeLabel')}
+            testID="slotSheet.mode"
+          />
+        </View>
+      ) : null}
       {error ? <Callout announce tone="danger" title={error} testID="slotSheet.error" /> : null}
       <View style={{ gap: theme.space[2] }}>
         {/* Booked: only Cancel until another time is picked, then "Move to …" (prototype P renderSlots @3073). */}

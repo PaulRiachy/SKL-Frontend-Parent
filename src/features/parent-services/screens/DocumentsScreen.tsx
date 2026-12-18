@@ -8,13 +8,18 @@ import { SectionHeader } from '@skl/shared/components/data-display/SectionHeader
 import { Screen } from '@skl/shared/components/layout/Screen';
 import { Button } from '@skl/shared/components/primitives/Button';
 import { Text } from '@skl/shared/components/primitives/Text';
-import { useDocumentRequests } from '@skl/shared/features/documentRequests/api';
+import { endpoints } from '@skl/shared/api/endpoints';
+import { useFeatureAvailable } from '@skl/shared/api/availability';
+import { errorMessageKey } from '@skl/shared/api/errors';
+import { useToast } from '@skl/shared/components/overlays/Toast';
+import { useDocumentDownload, useDocumentRequests } from '@skl/shared/features/documentRequests/api';
+import { openExternal } from '@skl/shared/services/openExternal';
+import { haptics } from '@skl/shared/utils/haptics';
 import { useActiveChild } from '@skl/shared/hooks/useActiveChild';
 import { useLanguage } from '@skl/shared/i18n/I18nProvider';
 import { useTheme } from '@skl/shared/theme';
 import { DocumentRequestCard } from '../components/DocumentRequestCard';
 import { NewDocumentSheet } from '../components/NewDocumentSheet';
-import { documentTitle, officialArabicTitle } from '../documentTitle';
 
 export function DocumentsScreen() {
   const theme = useTheme();
@@ -22,8 +27,26 @@ export function DocumentsScreen() {
   const { language } = useLanguage();
   const active = useActiveChild();
   const documents = useDocumentRequests(language);
+  const toast = useToast();
+  // The PDF link is a direct-API route: live builds have no download (ADR-054).
+  const canDownload = useFeatureAvailable(endpoints.documentRequests.download);
+  const download = useDocumentDownload();
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const ask = () => setAsking(true);
+  const open = async (requestId: string) => {
+    setDownloadingId(requestId);
+    try {
+      await openExternal((await download.mutateAsync(requestId)).url);
+      haptics.light();
+      toast.show({ tone: 'success', message: t('documents.downloadOpened') });
+    } catch (e) {
+      haptics.error();
+      toast.show({ tone: 'error', message: t(errorMessageKey(e)) });
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   return (
     <>
@@ -48,12 +71,12 @@ export function DocumentsScreen() {
               <SectionHeader title={t('documents.yours')} />
               {d.requests.map(r => (
                 <DocumentRequestCard
-                  key={r.requestId}
+                  key={r.id}
                   request={r}
-                  title={documentTitle(r.type, d.documentTypes, language, t)}
-                  arabicTitle={officialArabicTitle(r.type, d.documentTypes, language)}
                   pickupHours={d.pickupHours}
-                  testID={`documents.card.${r.requestId}`}
+                  onDownload={canDownload ? () => open(r.id) : undefined}
+                  downloading={downloadingId === r.id}
+                  testID={`documents.card.${r.id}`}
                 />
               ))}
             </View>

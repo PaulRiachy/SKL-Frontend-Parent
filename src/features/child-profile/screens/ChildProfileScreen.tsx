@@ -179,7 +179,7 @@ function Health({ profile, studentId }: { profile: StudentProfile; studentId: st
       {open ? (
         <Callout
           tone="info"
-          title={t('childProfile.reviewOpen', { date: formatDay(open.requestedAt, language, 'dayMonth') })}
+          title={t('childProfile.reviewOpen')}
           testID="childProfile.reviewOpen"
         />
       ) : null}
@@ -219,15 +219,15 @@ function Contacts({ contacts }: { contacts: ProfileContact[] }) {
       testID="childProfile.contacts"
       rows={contacts.map((c, i) => ({
         key: `${c.phone}-${i}`,
-        title: c.name,
+        title: c.fullName,
         subtitle: personLine(c.relationship, c.phone),
-        leading: <PersonAvatar name={c.name} tone="muted" />,
+        leading: <PersonAvatar name={c.fullName} tone="muted" />,
         trailing: (
           <IconButton
             variant="soft"
             tone="success"
             icon="phone"
-            accessibilityLabel={t('childProfile.call', { name: c.name })}
+            accessibilityLabel={t('childProfile.call', { name: c.fullName })}
             onPress={() => call(c.phone)}
             testID={`childProfile.contacts.call.${i}`}
           />

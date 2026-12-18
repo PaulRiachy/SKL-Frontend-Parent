@@ -114,14 +114,14 @@ it('asks the nurse for a review once; the button then waits for her', async () =
   await openProfile();
   await press('childProfile.updateMedical');
   await waitFor(() => expect(textsOf('toast')).toContain('Update request sent to the school nurse'));
-  await waitFor(() => expect(textsOf('childProfile.reviewOpen')).toContain('Review requested on 16 November'));
+  await waitFor(() => expect(textsOf('childProfile.reviewOpen')).toContain('A review of this profile is open'));
   expect(pressable('childProfile.updateMedical')!.props.disabled).toBe(true);
   expect(db.medicalUpdates['stu-1041']).toMatchObject({ status: 'submitted' });
 });
 
 it('a review opened elsewhere meanwhile: 409 says so and the screen catches up', async () => {
   await openProfile();
-  db.medicalUpdates['stu-1041'] = { requestId: 'med-x', status: 'submitted', requestedAt: '2026-11-15T08:00:00Z' };
+  db.medicalUpdates['stu-1041'] = { requestId: 'med-x', status: 'submitted' };
   await press('childProfile.updateMedical');
   await waitFor(() => expect(textsOf('toast')).toContain('already open'));
   await waitFor(() => expect(has('childProfile.reviewOpen')).toBe(true));

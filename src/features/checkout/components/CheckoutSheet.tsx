@@ -78,7 +78,7 @@ export function CheckoutSheet({ fees, studentId, savedCards, onClose, onPaid }: 
     onError: (e, vars) => {
       haptics.error();
       const shown = sameFees(fees, vars.feeIds);
-      if (isAppError(e) && e.status === 409) {
+      if (isAppError(e) && e.status === 409 && (!e.code || e.code === 'ALREADY_PAID')) {
         toast.show({ tone: 'info', message: t('errors.ALREADY_PAID') });
         onPaid();
         if (shown) {
@@ -98,7 +98,7 @@ export function CheckoutSheet({ fees, studentId, savedCards, onClose, onPaid }: 
   });
 
   const cards = added && !savedCards.some(c => c.savedCardId === added.savedCardId) ? [...savedCards, added] : savedCards;
-  const usable = cards.filter(c => !isExpired(c.expiryMonth, c.expiryYear, today));
+  const usable = cards.filter(c => !isExpired(c.expMonth, c.expYear, today));
   const cardId = (usable.find(c => c.savedCardId === picked) ?? usable.find(c => c.isDefault) ?? usable[0])?.savedCardId;
   const title = result ? t('fees.receipt.title') : t(step === 'card' ? 'fees.card.title' : 'fees.checkout.title');
 
@@ -167,7 +167,7 @@ function PayStep({ fees, savedCards, cardId, today, busy, error, onPick, onAddCa
       <KeyValueCard
         testID="checkout.summary"
         rows={[
-          ...fees.map(f => ({ key: f.feeId, label: f.title, value: formatUSD(f.amount, language), tabular: true })),
+          ...fees.map(f => ({ key: f.feeId, label: f.title, value: formatUSD(f.remainingAmountUsd, language), tabular: true })),
           ...(fees.length > 1 ? [{ key: 'total', label: t('fees.checkout.amountDue'), value: total, tabular: true }] : []),
         ]}
       />

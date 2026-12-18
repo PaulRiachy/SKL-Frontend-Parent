@@ -91,7 +91,7 @@ describe('meetings and document requests', () => {
     await openFromDrawer('documents', 'meetings');
     await visible('documents.empty');
     await element(by.text('New request')).tap();
-    await visible('documentSheet.type.schoolCertificate');
+    await visible('documentSheet.type.cert');
   });
 
   it('Arabic: the slots and the request form', async () => {

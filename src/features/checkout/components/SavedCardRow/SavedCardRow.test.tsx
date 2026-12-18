@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@skl/shared/test-utils/renderWithProviders';
 import { SavedCardRow } from './SavedCardRow';
 
-const card = { savedCardId: 'card-4242', brand: 'visa', last4: '4242', expiryMonth: 11, expiryYear: 2026, isDefault: true };
+const card = { savedCardId: 'card-4242', brand: 'visa', last4: '4242', expMonth: 11, expYear: 2026, cardholderName: 'Fadi Haddad', isDefault: true };
 
 it('is a radio and selects', async () => {
   const onSelect = jest.fn();

@@ -9,13 +9,14 @@ import type { SavedCard } from '@skl/shared/api/types/fees';
 import { Callout } from '@skl/shared/components/feedback/Callout';
 import { useToast } from '@skl/shared/components/overlays/Toast';
 import { Button } from '@skl/shared/components/primitives/Button';
+import { Checkbox } from '@skl/shared/components/primitives/Checkbox';
 import { TextField, type TextFieldHandle } from '@skl/shared/components/primitives/TextField';
 import { useBackHandler } from '@skl/shared/navigation/useBackHandler';
 import { useMounted } from '@skl/shared/hooks/useMounted';
 import { isoLTR } from '@skl/shared/i18n/isoLTR';
 import { CardGatewayError, isCardGatewayReady, TEST_CARDS } from '@skl/shared/services/cardGateway';
 import { useTheme } from '@skl/shared/theme';
-import { formatCardNumber, formatExpiry, isCardNumber, isCvc, isExpired, parseExpiry } from '@skl/shared/utils/card';
+import { cardBrand, formatCardNumber, formatExpiry, isCardNumber, isCvc, isExpired, parseExpiry } from '@skl/shared/utils/card';
 import { haptics } from '@skl/shared/utils/haptics';
 import { useSaveCard } from '@skl/shared/features/fees/api';
 
@@ -36,6 +37,8 @@ export function AddCardForm({ today, onSaved, onBack }: AddCardFormProps) {
   const [number, setNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [cvc, setCvc] = useState('');
+  const [holder, setHolder] = useState('');
+  const [asDefault, setAsDefault] = useState(false);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const expiryRef = useRef<TextFieldHandle>(null);
@@ -52,7 +55,13 @@ export function AddCardForm({ today, onSaved, onBack }: AddCardFormProps) {
 
   const date = parseExpiry(expiry);
   const problems = {
-    number: isCardNumber(number) ? undefined : t('fees.card.numberError'),
+    number: !isCardNumber(number)
+      ? t('fees.card.numberError')
+      : // The backend takes Visa and Mastercard only (UNSUPPORTED_CARD_BRAND).
+        ['visa', 'mastercard'].includes(cardBrand(number))
+        ? undefined
+        : t('fees.card.cardBrandError'),
+    holder: holder.trim() ? undefined : t('fees.card.cardNameError'),
     expiry: !date
       ? t('fees.card.expiryError')
       : isExpired(date.month, date.year, today)
@@ -64,16 +73,16 @@ export function AddCardForm({ today, onSaved, onBack }: AddCardFormProps) {
   const submit = async () => {
     setTried(true);
     setError(undefined);
-    if (problems.number || problems.expiry || problems.cvc) {
+    if (problems.number || problems.expiry || problems.cvc || problems.holder) {
       haptics.error();
       return;
     }
     try {
-      const card = await saveCard.save({ number, expiry, cvc });
+      const card = await saveCard.save({ number, expiry, cvc }, { cardholderName: holder.trim(), setAsDefault: asDefault });
       haptics.light();
       toast.show({ tone: 'success', message: t('fees.card.saved') });
       if (mounted.current) {
-        onSaved({ ...card, expiryMonth: date?.month ?? 0, expiryYear: date?.year ?? 0, isDefault: false });
+        onSaved(card);
       }
     } catch (e) {
       haptics.error();
@@ -107,6 +116,18 @@ export function AddCardForm({ today, onSaved, onBack }: AddCardFormProps) {
         title={t('fees.card.testTitle')}
         text={t('fees.card.testBody', { works: isoLTR(TEST_CARDS.works), declined: isoLTR(TEST_CARDS.declined) })}
         testID="addCard.test"
+      />
+      <TextField
+        label={t('fees.card.cardName')}
+        value={holder}
+        onChange={setHolder}
+        error={tried ? problems.holder : undefined}
+        autoComplete="off"
+        textContentType="none"
+        importantForAutofill="no"
+        disabled={busy}
+        returnKeyType="next"
+        testID="addCard.holder"
       />
       <TextField
         {...NO_AUTOFILL}
@@ -149,6 +170,7 @@ export function AddCardForm({ today, onSaved, onBack }: AddCardFormProps) {
         disabled={busy}
         testID="addCard.cvc"
       />
+      <Checkbox checked={asDefault} onChange={setAsDefault} label={t('fees.card.cardMakeDefault')} disabled={busy} testID="addCard.default" />
       {error ? <Callout announce tone="danger" title={error} testID="addCard.error" /> : null}
       <Button
         label={t('fees.card.save')}

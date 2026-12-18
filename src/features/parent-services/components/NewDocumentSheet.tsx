@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isOutcomeUnknown } from '@skl/shared/api/errors';
 import type { Locale } from '@skl/shared/api/types/common';
 import type { ChildSummary } from '@skl/shared/api/types/config';
-import { MAX_DOCUMENT_COPIES, type DocumentType, type DocumentTypeInfo } from '@skl/shared/api/types/documentRequests';
+import { MAX_DOCUMENT_COPIES, type DeliveryMethod, type DocumentType, type DocumentTypeInfo } from '@skl/shared/api/types/documentRequests';
 import { ListGroup } from '@skl/shared/components/data-display/ListGroup';
 import { Callout } from '@skl/shared/components/feedback/Callout';
 import { BottomSheet } from '@skl/shared/components/overlays/BottomSheet';
@@ -24,9 +24,9 @@ import { useLanguage } from '@skl/shared/i18n/I18nProvider';
 import { useTheme } from '@skl/shared/theme';
 import { formatUSD } from '@skl/shared/utils/format';
 import { haptics } from '@skl/shared/utils/haptics';
-import { documentTitle, officialArabicTitle } from '../documentTitle';
 
 const LANGUAGES: readonly Locale[] = ['ar', 'fr', 'en'];
+const DELIVERY: readonly DeliveryMethod[] = ['both', 'pickup', 'pdf'];
 /** Ours: the spec gives no limit. */
 const PURPOSE_MAX = 200;
 /** SegmentedControl takes 2 or 3. */
@@ -67,6 +67,7 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
   const [child, setChild] = useState(studentId ?? students[0]?.studentId ?? '');
   const [type, setType] = useState<DocumentType | undefined>(documentTypes[0]?.type);
   const [language, setLanguage] = useState<Locale>('ar');
+  const [delivery, setDelivery] = useState<DeliveryMethod>('both');
   const [purpose, setPurpose] = useState('');
   const [copies, setCopies] = useState('1');
   const [error, setError] = useState<string | undefined>();
@@ -97,7 +98,7 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
       return;
     }
     setError(undefined);
-    create.mutate({ studentId: child, type, language, purpose: purpose.trim() || undefined, copies: count });
+    create.mutate({ studentId: child, type, language, deliveryMethod: delivery, purpose: purpose.trim() || undefined, copies: count });
   };
 
   const radio = (on: boolean) => ({
@@ -141,10 +142,10 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
           label={t('documents.form.document')}
           rows={documentTypes.map(d => ({
             key: d.type,
-            title: documentTitle(d.type, documentTypes, appLanguage, t),
+            title: d.label,
             subtitle: [
-              officialArabicTitle(d.type, documentTypes, appLanguage),
-              d.feePerCopy ? t('documents.perCopy', { amount: formatUSD(d.feePerCopy, appLanguage) }) : t('documents.free'),
+              d.feePerCopyUsd ? t('documents.perCopy', { amount: formatUSD(d.feePerCopyUsd, appLanguage) }) : t('documents.free'),
+              d.estimatedDays ? t('documents.estimated', { count: d.estimatedDays }) : undefined,
             ]
               .filter(Boolean)
               .join('\n'),
@@ -163,6 +164,17 @@ function Form({ documentTypes, students, studentId, onClose }: Omit<NewDocumentS
           disabled={busy}
           accessibilityLabel={t('documents.form.language')}
           testID="documentSheet.language"
+        />
+      </Field>
+      <Field label={t('documents.form.delivery')}>
+        <SegmentedControl
+          segments={DELIVERY.map(d => ({ key: d, label: t(`documents.delivery.${d}`) }))}
+          value={delivery}
+          onChange={setDelivery}
+          kind="radio"
+          disabled={busy}
+          accessibilityLabel={t('documents.form.delivery')}
+          testID="documentSheet.delivery"
         />
       </Field>
       <TextField

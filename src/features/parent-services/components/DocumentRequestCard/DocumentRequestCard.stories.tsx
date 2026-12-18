@@ -4,23 +4,25 @@ import type { DocumentRequest } from '@skl/shared/api/types/documentRequests';
 import { DocumentRequestCard } from './DocumentRequestCard';
 
 const request: DocumentRequest = {
-  requestId: 'doc-002',
+  id: 'doc-002',
   studentId: 'stu-3188',
   studentName: 'Maya Haddad',
-  className: 'EB6 A',
-  type: 'schoolCertificate',
+  type: 'cert',
+  typeLabel: 'School certificate',
   language: 'ar',
   copies: 1,
+  deliveryMethod: 'pickup',
   purpose: 'Ministry of Social Affairs file',
-  feePerCopy: 0,
+  feeUsd: 0,
   status: 'submitted',
-  requestedDate: '2026-11-12',
+  hasReadyPdf: false,
+  requestedAt: '2026-11-12T09:00:00Z',
 };
 
 const meta = {
   title: 'ParentServices/DocumentRequestCard',
   component: DocumentRequestCard,
-  args: { request, title: 'School certificate', arabicTitle: 'إفادة مدرسية', pickupHours: 'Mon–Fri 07:30–14:00' },
+  args: { request, pickupHours: 'Mon–Fri 07:30–14:00' },
 } satisfies Meta<typeof DocumentRequestCard>;
 
 export default meta;
@@ -30,5 +32,8 @@ export const Submitted: Story = {};
 export const Ready: Story = { args: { request: { ...request, status: 'ready' } } };
 export const Collected: Story = { args: { request: { ...request, status: 'collected' } } };
 export const WithFee: Story = {
-  args: { title: 'Transcript of marks', arabicTitle: undefined, request: { ...request, type: 'transcript', copies: 3, feePerCopy: 5, purpose: null } },
+  args: { request: { ...request, type: 'transcript', typeLabel: 'Transcript of marks', copies: 3, feeUsd: 15, purpose: null } },
+};
+export const PdfReady: Story = {
+  args: { request: { ...request, status: 'ready', deliveryMethod: 'pdf', hasReadyPdf: true }, onDownload: () => {} },
 };

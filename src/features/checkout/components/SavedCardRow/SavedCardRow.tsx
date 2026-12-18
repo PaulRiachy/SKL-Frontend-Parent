@@ -28,10 +28,10 @@ export function SavedCardRow({ card, selected, onSelect, today, disabled = false
   const theme = useTheme();
   const { t } = useTranslation();
   const pressFeedback = usePressFeedback();
-  const expired = isExpired(card.expiryMonth, card.expiryYear, today);
+  const expired = isExpired(card.expMonth, card.expYear, today);
   const off = disabled || expired;
   const brand = BRANDS[card.brand.toLowerCase()] ?? t('fees.method.card');
-  const date = `${String(card.expiryMonth).padStart(2, '0')}/${String(card.expiryYear % 100).padStart(2, '0')}`;
+  const date = `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear % 100).padStart(2, '0')}`;
   const expiry = (d: string) => t(expired ? 'fees.card.expired' : 'fees.card.expires', { date: d });
   const dot = theme.layout.checkbox;
 

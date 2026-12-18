@@ -70,7 +70,7 @@ function Form({ slip, studentId, childLine, childName, onClose }: SignSlipSheetP
       toast.show({
         tone: 'success',
         message: res.createdFee
-          ? t('slips.signedWithFee', { amount: formatUSD(res.createdFee.amount, language) })
+          ? t('slips.signedWithFee', { amount: formatUSD(res.createdFee.amountUsd, language) })
           : t('slips.signed'),
       });
       if (mounted.current) {

@@ -41,7 +41,7 @@ export function SlipCard({ slip, today, onSign, onDecline, declining = false, di
   const label = (s: string) => (language === 'ar' ? isoRanges(s) : s);
   const title = label(slip.title);
   const pending = slip.status === 'pending';
-  const closed = pending && slip.deadline < today;
+  const closed = pending && (slip.isPastDeadline ?? slip.deadline < today);
   const deadline = formatDay(slip.deadline, language, 'medium');
   const status = t(`slips.status.${slip.status}`);
   const amount = slip.fee ? formatUSD(slip.fee, language) : undefined;

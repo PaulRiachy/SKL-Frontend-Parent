@@ -13,7 +13,7 @@ async function scrollSheetTo(sheet: string, id: string): Promise<void> {
 }
 
 describe('fees, checkout and permission slips', () => {
-  it('30 + 31 + 32: pays the bus, opens the receipt, and finds it in History', async () => {
+  it('30 + 31 + 32: pays the bus, opens the receipt, and finds it in History (no receipt there)', async () => {
     await start({ stubExternal: true });
     await toastGone();
     await openFromDrawer('fees');
@@ -34,8 +34,8 @@ describe('fees, checkout and permission slips', () => {
     await toastGone();
     await element(by.id('fees.tabs.paid')).tap();
     await scrollTo('fees.scroll', 'fees.row.fee-1');
-    await element(by.id('fees.row.fee-1')).tap();
-    await visible('receipt.download');
+    // History has no receipt button: the backend can't reopen an old one (ADR-054).
+    await visible('fees.row.fee-1');
   });
 
   it('31: a declined card pays nothing, another card pays everything', async () => {
@@ -47,6 +47,7 @@ describe('fees, checkout and permission slips', () => {
     await scrollSheetTo('checkout', 'checkout.addCard');
     await element(by.id('checkout.addCard')).tap();
     await visible('addCard.number');
+    await element(by.id('addCard.holder')).replaceText('Fadi Haddad');
     await element(by.id('addCard.number')).replaceText('4000000000000002');
     await element(by.id('addCard.expiry')).replaceText('0330');
     await element(by.id('addCard.cvc')).replaceText('123');

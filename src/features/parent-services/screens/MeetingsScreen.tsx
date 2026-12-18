@@ -41,7 +41,7 @@ export function MeetingsScreen() {
       key: teacher.teacherId,
       title: teacher.name,
       subtitle: teacher.subject,
-      leading: <ChatAvatar name={teacher.name} subjectCode={teacher.subjectCode ?? null} size={theme.layout.avatar[40]} />,
+      leading: <ChatAvatar name={teacher.name} subjectCode={null} size={theme.layout.avatar[40]} />,
       badge: { label, tone: booked ? ('success' as const) : event.isBookingOpen ? ('info' as const) : ('neutral' as const) },
       onPress: canOpen ? () => setOpenId(teacher.teacherId) : undefined,
       accessibilityLabel: stripBidi([teacher.name, teacher.subject, time ? t('meetings.bookedA11y', { time }) : label].join(', ')),
@@ -100,6 +100,10 @@ function EventCard({ event, booked, total, name }: { event: MeetingEvent; booked
     formatTimeRange(event.start, event.end, language),
     t('meetings.slotLength', { minutes: event.slotMinutes }),
     event.location,
+    t(`meetings.mode.${event.mode}`),
+    event.isBookingOpen && event.bookingClosesAt
+      ? t('meetings.bookingCloses', { date: formatDay(event.bookingClosesAt.slice(0, 10), language, 'dayMonth') })
+      : undefined,
   ].filter(Boolean);
   const progress = name ? t('meetings.booked', { booked, total, name }) : t('meetings.bookedPlain', { booked, total });
   return (

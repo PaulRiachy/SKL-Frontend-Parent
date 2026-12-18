@@ -5,6 +5,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { DocumentRequest, DocumentRequestStatus } from '@skl/shared/api/types/documentRequests';
+import { Button } from '@skl/shared/components/primitives/Button';
 import { Card } from '@skl/shared/components/primitives/Card';
 import { StatusBadge, type StatusTone } from '@skl/shared/components/primitives/StatusBadge';
 import { Text } from '@skl/shared/components/primitives/Text';
@@ -19,38 +20,46 @@ const TONE: Record<DocumentRequestStatus, StatusTone> = { submitted: 'warning', 
 
 export interface DocumentRequestCardProps {
   request: DocumentRequest;
-  /** The document's name (`documentTitle`). */
-  title: string;
-  /** Its official Arabic name, under the title (`officialArabicTitle`). */
-  arabicTitle?: string;
   /** Server label: "Mon–Fri 07:30–14:00". */
   pickupHours?: string | null;
+  /** The ready PDF: only given where the backend has the download (not in live builds, ADR-054). */
+  onDownload?: () => void;
+  downloading?: boolean;
   testID?: string;
 }
 
-export function DocumentRequestCard({ request: r, title, arabicTitle, pickupHours, testID }: DocumentRequestCardProps) {
+export function DocumentRequestCard({ request: r, pickupHours, onDownload, downloading = false, testID }: DocumentRequestCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
   const large = useLargeText();
-  const id = testID ?? `documentCard.${r.requestId}`;
+  const id = testID ?? `documentCard.${r.id}`;
   const status = t(`documents.status.${r.status}`);
   const rtl = language === 'ar';
-  const who = isoParts(`${r.studentName} · ${r.className}`, rtl);
+  const title = r.typeLabel;
+  const who = isoParts(r.studentName, rtl);
   const what = isoParts(
-    [t(`documents.language.${r.language}`), t('documents.copies', { count: r.copies }), r.purpose].filter(Boolean).join(' · '),
+    [t(`documents.language.${r.language}`), t('documents.copies', { count: r.copies }), t(`documents.delivery.${r.deliveryMethod}`), r.purpose].filter(Boolean).join(' · '),
     rtl,
   );
-  const fee = r.feePerCopy ? t('documents.paidAtPickup', { amount: formatUSD(r.feePerCopy, language) }) : t('documents.free');
-  const asked = `${t('documents.requested', { date: formatDay(r.requestedDate, language, 'medium') })} · ${fee}`;
+  const fee = r.feeUsd ? t('documents.feeAtPickup', { amount: formatUSD(r.feeUsd, language) }) : t('documents.free');
+  const asked = `${t('documents.requested', { date: formatDay(r.requestedAt.slice(0, 10), language, 'medium') })} · ${fee}`;
   const hours = pickupHours && rtl ? isoRanges(pickupHours) : pickupHours;
-  const ready = r.status === 'ready' ? (hours ? t('documents.readyHours', { hours }) : t('documents.ready')) : undefined;
+  const pdfOnly = r.deliveryMethod === 'pdf';
+  const ready =
+    r.status !== 'ready'
+      ? undefined
+      : pdfOnly
+        ? t('documents.readyPdf')
+        : hours
+          ? t('documents.readyHours', { hours })
+          : t('documents.ready');
 
   return (
     <Card testID={id}>
       <View
         accessible
-        accessibilityLabel={stripBidi([title, arabicTitle, status, who, what, asked, ready].filter(Boolean).join(', '))}
+        accessibilityLabel={stripBidi([title, status, who, what, asked, ready].filter(Boolean).join(', '))}
         testID={`${id}.info`}
         style={{ gap: theme.space[2] }}
       >
@@ -59,11 +68,6 @@ export function DocumentRequestCard({ request: r, title, arabicTitle, pickupHour
             <Text variant="body" weight={700}>
               {title}
             </Text>
-            {arabicTitle ? (
-              <Text variant="bodySmall" color="textMuted" testID={`${id}.arabic`}>
-                {arabicTitle}
-              </Text>
-            ) : null}
           </View>
           <StatusBadge label={status} tone={TONE[r.status]} size="S" testID={`${id}.status`} />
         </View>
@@ -84,6 +88,18 @@ export function DocumentRequestCard({ request: r, title, arabicTitle, pickupHour
           </Text>
         ) : null}
       </View>
+      {onDownload && r.hasReadyPdf ? (
+        <View style={{ marginTop: theme.space[3] }}>
+          <Button
+            variant="secondary"
+            icon="download"
+            label={t('documents.download')}
+            loading={downloading}
+            onPress={onDownload}
+            testID={`${id}.download`}
+          />
+        </View>
+      ) : null}
     </Card>
   );
 }
