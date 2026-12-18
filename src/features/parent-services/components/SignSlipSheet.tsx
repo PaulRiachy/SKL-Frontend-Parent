@@ -26,7 +26,7 @@ import { isSlipClosed, useRespondSlip } from '@skl/shared/features/slips/api';
 /** 409 → already answered, 422 → too late, also when the server sends no code. */
 export function slipErrorKey(e: unknown): string {
   if (isAppError(e) && isSlipClosed(e)) {
-    return e.status === 409 ? 'errors.SLIP_ALREADY_ANSWERED' : 'errors.SLIP_DEADLINE_PASSED';
+    return e.status === 409 ? 'errors.ALREADY_ANSWERED' : 'errors.PAST_DEADLINE';
   }
   return errorMessageKey(e);
 }

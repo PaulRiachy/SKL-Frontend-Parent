@@ -151,7 +151,7 @@ describe('parent–teacher meetings', () => {
   it('errors without a code read right for each action', () => {
     const http = (status: number) => new AppError({ kind: 'http', status });
     expect(meetingErrorKey(http(409), 'book')).toBe('errors.SLOT_TAKEN_OR_CLASH');
-    expect(meetingErrorKey(http(409), 'cancel')).toBe('errors.MEETINGS_STARTED');
+    expect(meetingErrorKey(http(409), 'cancel')).toBe('errors.EVENT_STARTED');
     expect(meetingErrorKey(http(404), 'cancel')).toBe('meetings.alreadyCancelled');
     expect(meetingErrorKey(new AppError({ kind: 'timeout' }), 'book')).toBe('meetings.sheet.unknown');
   });

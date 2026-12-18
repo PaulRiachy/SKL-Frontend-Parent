@@ -24,7 +24,7 @@ export interface DocumentRequestCardProps {
   /** Its official Arabic name, under the title (`officialArabicTitle`). */
   arabicTitle?: string;
   /** Server label: "Mon–Fri 07:30–14:00". */
-  pickupHours: string | null;
+  pickupHours?: string | null;
   testID?: string;
 }
 

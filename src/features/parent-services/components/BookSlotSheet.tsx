@@ -29,7 +29,7 @@ export function meetingErrorKey(e: unknown, action: Action): string {
     return 'meetings.sheet.unknown';
   }
   if (isAppError(e) && e.status === 409 && !e.code) {
-    return action === 'book' ? 'errors.SLOT_TAKEN_OR_CLASH' : 'errors.MEETINGS_STARTED';
+    return action === 'book' ? 'errors.SLOT_TAKEN_OR_CLASH' : 'errors.EVENT_STARTED';
   }
   if (isAppError(e) && e.status === 404 && action === 'cancel') {
     return 'meetings.alreadyCancelled';
