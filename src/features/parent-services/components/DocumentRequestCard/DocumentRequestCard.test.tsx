@@ -16,7 +16,7 @@ const request: DocumentRequest = {
   deliveryMethod: 'pickup',
   purpose: 'Visa application',
   feeUsd: 10,
-  status: 'submitted',
+  status: 'pending',
   hasReadyPdf: false,
   requestedAt: '2026-11-03T09:00:00Z',
 };

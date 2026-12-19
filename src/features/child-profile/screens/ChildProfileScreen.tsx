@@ -154,9 +154,9 @@ function Health({ profile, studentId }: { profile: StudentProfile; studentId: st
   const ltr = (v: string) => (language === 'ar' ? isoLTR(v) : v);
   const rows: KeyValueRow[] = health
     ? [
-        { key: 'dob', label: t('childProfile.dateOfBirth'), value: formatDay(health.dateOfBirth, language, 'dayMonthYear') },
+        { key: 'dob', label: t('childProfile.dateOfBirth'), value: health.dateOfBirth ? formatDay(health.dateOfBirth, language, 'dayMonthYear') : t('childProfile.notGiven') },
         { key: 'blood', label: t('childProfile.bloodType'), value: health.bloodType ? ltr(health.bloodType) : t('childProfile.notGiven'), tabular: true },
-        health.allergies.length
+        health.allergies?.length
           ? { key: 'allergies', label: t('childProfile.allergies'), badge: { label: health.allergies.join(language === 'ar' ? '، ' : ', '), tone: 'danger', wrap: true } }
           : { key: 'allergies', label: t('childProfile.allergies'), value: t('childProfile.none') },
         {

@@ -263,6 +263,17 @@ it('no pickups: only the parents can pick up', async () => {
   expect(textsOf('childProfile.pickups.empty')).toContain('Only parents can pick up.');
 });
 
+it('a health record with nothing filled in (the local backend sends null) still opens', async () => {
+  const health = db.studentProfiles['stu-1041'].health as unknown as Record<string, unknown>;
+  health.dateOfBirth = null;
+  health.allergies = null;
+  health.bloodType = null;
+  health.medicalNotes = null;
+  await openProfile();
+  expect(textsOf('childProfile.health.allergies')).toContain('None');
+  expect(textsOf('childProfile.health.dob')).toContain('Not given');
+});
+
 it('initials skip the title', () => {
   expect(['Mrs. Rania Haddad', 'Mr Fadi Haddad', 'Georges Haddad'].map(personInitials)).toEqual(['RH', 'FH', 'GH']);
 });

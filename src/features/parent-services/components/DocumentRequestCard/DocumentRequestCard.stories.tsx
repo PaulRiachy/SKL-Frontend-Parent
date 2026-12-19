@@ -14,7 +14,7 @@ const request: DocumentRequest = {
   deliveryMethod: 'pickup',
   purpose: 'Ministry of Social Affairs file',
   feeUsd: 0,
-  status: 'submitted',
+  status: 'pending',
   hasReadyPdf: false,
   requestedAt: '2026-11-12T09:00:00Z',
 };
@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Submitted: Story = {};
 export const Ready: Story = { args: { request: { ...request, status: 'ready' } } };
-export const Collected: Story = { args: { request: { ...request, status: 'collected' } } };
+export const Collected: Story = { args: { request: { ...request, status: 'delivered' } } };
 export const WithFee: Story = {
   args: { request: { ...request, type: 'transcript', typeLabel: 'Transcript of marks', copies: 3, feeUsd: 15, purpose: null } },
 };

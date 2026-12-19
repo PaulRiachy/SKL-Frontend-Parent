@@ -16,7 +16,13 @@ import { useTheme } from '@skl/shared/theme';
 import { formatDay } from '@skl/shared/utils/dates';
 import { formatUSD } from '@skl/shared/utils/format';
 
-const TONE: Record<DocumentRequestStatus, StatusTone> = { submitted: 'warning', ready: 'success', collected: 'neutral' };
+const TONE: Record<DocumentRequestStatus, StatusTone> = {
+  pending: 'warning',
+  processing: 'info',
+  ready: 'success',
+  delivered: 'neutral',
+  rejected: 'danger',
+};
 
 export interface DocumentRequestCardProps {
   request: DocumentRequest;
