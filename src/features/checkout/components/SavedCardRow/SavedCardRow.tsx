@@ -55,7 +55,7 @@ export function SavedCardRow({ card, selected, onSelect, today, disabled = false
           backgroundColor: theme.colors.surface,
         },
         pressFeedback(pressed),
-        disabled ? { opacity: theme.layout.disabledOpacity } : null,
+        off ? { opacity: theme.layout.disabledOpacity } : null,
       ]}
     >
       <Icon name="wallet" size={theme.layout.iconButtonIcon} color={expired ? 'textMuted' : 'accent'} />
@@ -80,7 +80,7 @@ export function SavedCardRow({ card, selected, onSelect, today, disabled = false
         ]}
       >
         {selected ? (
-          <View style={{ width: dot / 2, height: dot / 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.accent }} />
+          <View style={{ width: theme.space[3], height: theme.space[3], borderRadius: theme.radius.pill, backgroundColor: theme.colors.accent }} />
         ) : null}
       </View>
     </Pressable>

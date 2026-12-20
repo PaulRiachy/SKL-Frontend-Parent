@@ -38,7 +38,9 @@ export function ChildProfileScreen() {
   const profile = useStudentProfile(active.studentId, language);
   const [adding, setAdding] = useState(false);
   // Switching child resets the screen: a sheet opened for one child never adds a person to the other.
-  useEffect(() => setAdding(false), [studentId]);
+  useEffect(() => {
+    setAdding(false);
+  }, [studentId]);
 
   return (
     <>
@@ -260,7 +262,7 @@ function Pickups({ pickups, studentId, childName }: { pickups: AuthorizedPickup[
         subtitle: personLine(p.relationship, p.phone),
         leading: <PersonAvatar name={p.fullName} tone="accent" />,
         trailing: (
-<RemovePickupButton pickup={p} studentId={studentId} childName={childName} />
+          <RemovePickupButton pickup={p} studentId={studentId} childName={childName} />
         ),
         testID: `childProfile.pickups.${p.pickupId}`,
       }))}
