@@ -1,6 +1,7 @@
 // #31 Add a card (prototype P `addCard` @3167). The details go to the gateway only (services/cardGateway), which gives back
-// a token for POST /me/cards. The gateway is a stub (O-3): in mock mode the form says which test cards to use, and
-// anywhere else there is no form at all. Autofill is off, so the phone doesn't offer a real card.
+// a token for POST /me/cards. The gateway is a test one (O-3, ADR-071): in mock mode and with the backend sandbox the form says
+// which test cards to use; anywhere else there is no form at all.
+// Autofill is off, so the phone doesn't offer a real card.
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
